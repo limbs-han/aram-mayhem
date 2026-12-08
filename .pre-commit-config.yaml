@@ -1,0 +1,30 @@
+# 커밋할 때마다 저절로 도는 검사.
+# 처음 한 번 걸어 둔다: uv run pre-commit install
+# 손으로 전부 돌린다:   uv run pre-commit run --all-files
+repos:
+  - repo: local
+    hooks:
+      # docs/design.md 10장의 규칙 세 가지. 글자 파일이 아니어도 경로 검사는 받는다.
+      - id: check-leaks
+        name: 닉네임과 계정 번호, 올리지 않는 경로 막기
+        entry: uv run python scripts/check_leaks.py
+        language: system
+
+      - id: ruff-check
+        name: 파이썬 문법 검사
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+
+      - id: ruff-format
+        name: 파이썬 형식 맞추기
+        entry: uv run ruff format
+        language: system
+        types: [python]
+
+      - id: pytest
+        name: 테스트
+        entry: uv run pytest -q
+        language: system
+        pass_filenames: false
+        always_run: true
