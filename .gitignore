@@ -1,0 +1,23 @@
+# 깃허브에 올리지 않는 문서와 코드
+private/
+
+# 원본 데이터. 다른 사람 닉네임과 계정 번호가 들어 있다
+data/
+
+# 프롬프트 전체 기록
+logs/
+
+# 개인 규칙과 개인 설정
+CLAUDE.local.md
+.claude/settings.local.json
+
+# 데이터베이스 계정 암호를 두는 설정 파일
+.env
+.env.*
+!.env.example
+
+# 파이썬 가상 환경과 도구가 만드는 임시 폴더
+.venv/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
