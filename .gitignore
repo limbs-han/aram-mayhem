@@ -16,6 +16,9 @@ CLAUDE.local.md
 .env.*
 !.env.example
 
+# scripts/build_exe.ps1이 만드는 수집기 실행 파일
+/aram-mayhem-collector.exe
+
 # 파이썬 가상 환경과 도구가 만드는 임시 폴더
 .venv/
 .pytest_cache/

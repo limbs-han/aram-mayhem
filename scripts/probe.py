@@ -1,4 +1,4 @@
-"""증강 칼바람에서 두 통로가 실제로 무엇을 주는지 확인하는 스크립트.
+"""증바람에서 두 통로가 실제로 무엇을 주는지 확인하는 스크립트.
 
 1. 롤 클라이언트 로컬 API: 지난 전적과 방금 끝난 판의 기록
 2. 라이브 클라이언트 API: 게임 중 실시간 상태
@@ -101,9 +101,9 @@ def check_history(lcu):
     say(f"최근 전적 {len(games)}판의 대기열 번호: {queues}")
     mayhem = [g for g in games if g.get("queueId") == MAYHEM_QUEUE]
     if not mayhem:
-        say(f"최근 전적에 증강 칼바람(대기열 {MAYHEM_QUEUE})이 없습니다.")
+        say(f"최근 전적에 증바람(대기열 {MAYHEM_QUEUE})이 없습니다.")
         return
-    say(f"증강 칼바람 {len(mayhem)}판을 찾았습니다.")
+    say(f"증바람 {len(mayhem)}판을 찾았습니다.")
     fetch_game(lcu, max(g["gameId"] for g in mayhem), "지난 판")
 
 
@@ -146,7 +146,7 @@ def main():
     say("롤 클라이언트에 연결했습니다.")
     check_history(lcu)
 
-    print("\n이제 증강 칼바람 한 판을 하세요. 끝나면 자동으로 정리하고 종료합니다.")
+    print("\n이제 증바람 한 판을 하세요. 끝나면 자동으로 정리하고 종료합니다.")
     print("중간에 그만두려면 Ctrl+C를 누르세요.\n")
     game_id, snapshots, last_phase, last_snap = None, 0, None, None
     live_file = OUT / "live_allgamedata.jsonl"

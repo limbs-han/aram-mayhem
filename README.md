@@ -1,6 +1,6 @@
-# 증강 칼바람 데이터 파이프라인
+# 증바람 데이터 파이프라인
 
-내 증강 칼바람 판에서 흐르는 데이터를 내 컴퓨터에서 자동으로 모으고, 저장하고, 가공해서 통계 화면으로 보여 주는 개인 데이터 파이프라인이다.
+내 증바람 판에서 흐르는 데이터를 내 컴퓨터에서 자동으로 모으고, 저장하고, 가공해서 통계 화면으로 보여 주는 개인 데이터 파이프라인이다.
 
 프로그램을 켜 두고 한 판 하면 손대지 않아도 데이터가 쌓이고 화면이 바뀌는 것이 목표다.
 
@@ -72,6 +72,39 @@ uv run pytest
 
 ```
 uv run python scripts/probe.py
+```
+
+### 수집기
+
+수집기는 윈도우에서 돈다. 롤 클라이언트가 꺼져 있어도 켜 둘 수 있고, 클라이언트가 켜지면 저절로 붙는다.
+
+```
+uv run python -m collector
+```
+
+받은 응답은 `data/raw`에, 기록은 `data/logs/collector.log`에 쌓인다. `data` 폴더를 다른 곳에 두려면 `--data-dir`로 위치를 준다. 롤을 기본 위치가 아닌 곳에 깔았으면 `--lockfile`로 설치 폴더의 `lockfile`을 알려 준다.
+
+켜 두려면 실행 파일로 묶어 더블클릭으로 켠다. 묶는 명령은 아래와 같다.
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\build_exe.ps1
+```
+
+저장소 맨 위에 `aram-mayhem-collector.exe`가 생긴다. 켜면 시계 옆에 아이콘이 뜨고, 아이콘을 누르면 기록 폴더 열기, 컴퓨터 켤 때 함께 켜기, 끄기가 나온다. 기록은 실행 파일 옆의 `data` 폴더에 쌓인다. 실행 파일은 깃허브에 올리지 않는다. 이유는 `docs/ai-log.md`의 2026-12-10 항목에 있다.
+
+아이콘 없이 켜 두려면 윈도우 작업 스케줄러에 등록한다. 관리자 권한으로 연 PowerShell에서 돌린다. 첫 줄이 등록이고 둘째 줄이 해제다.
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\register_task.ps1
+powershell -ExecutionPolicy Bypass -File scripts\register_task.ps1 -Remove
+```
+
+수집기는 한 번에 하나만 돈다. 이미 돌고 있으면 나중에 켠 쪽이 바로 끝난다.
+
+롤 클라이언트가 켜져 있어야 도는 테스트는 평소에 건너뛴다. 돌리려면 아래처럼 한다.
+
+```
+uv run pytest -m client
 ```
 
 ## 커밋 전 검사
