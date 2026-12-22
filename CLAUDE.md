@@ -32,6 +32,10 @@ uv run ruff check .                  # 문법 검사
 uv run ruff format .                 # 형식 맞추기
 uv run pre-commit run --all-files    # 커밋 전 검사를 손으로 전부 돌린다
 uv run python scripts/probe.py       # 확인용 스크립트. 롤 클라이언트가 켜져 있어야 한다
+docker compose up -d                 # PostgreSQL을 띄운다. 처음에 .env.example을 .env로 복사한다
+uv run python -m pipeline.fetch_ref  # 이름표 받기. 패치마다 한 번
+uv run python -m pipeline            # 가공. 옮겨 넣기, dbt로 표 만들기, 검사. dbt는 이 명령으로만 돌린다
+uv run pytest -m db                  # PostgreSQL이 켜져 있어야 도는 테스트
 ```
 
 끝났다고 말하기 전에 `uv run pytest`와 `uv run pre-commit run --all-files`를 돌려 결과를 보여 준다.
@@ -42,6 +46,8 @@ uv run python scripts/probe.py       # 확인용 스크립트. 롤 클라이언�
 |---|---|---|
 | `docs` | 문서 | 올라간다 |
 | `collector` | 수집기 | 올라간다 |
+| `pipeline` | 옮겨 넣기, 이름표 받기, 가공 한 번 | 올라간다 |
+| `dbt` | 정리 층을 만드는 조회문과 검사 | 올라간다 |
 | `scripts` | 확인용 스크립트, 커밋 전 검사, 작업 스케줄러 등록 | 올라간다 |
 | `tests` | 테스트 | 올라간다 |
 | `data` | 원문 파일, 기록, 실행 중에 생기는 모든 파일 | 안 올라간다 |

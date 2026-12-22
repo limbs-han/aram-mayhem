@@ -12,7 +12,7 @@
 | 통로 확인 | 확인용 스크립트로 실제 응답 세 종류를 받아 봤다 | 끝났다 |
 | 개발 환경 | 커밋 전 검사, 테스트, 리뷰 기준 | 끝났다 |
 | 1단계 | 수집기가 원문을 파일로 저장한다 | 아직 |
-| 2단계 | PostgreSQL과 dbt로 가공하고 통계 화면까지 간다 | 아직 |
+| 2단계 | PostgreSQL과 dbt로 가공하고 통계 화면까지 간다 | 정리 층과 검사까지 끝났다. 통계 층과 화면은 아직 |
 | 3단계 | 실시간 자료, 전적 사이트 모양 페이지 같은 살 붙이기 | 아직 |
 
 단계별 완료 기준은 [docs/design.md](docs/design.md) 13장에 있다.
@@ -105,6 +105,42 @@ powershell -ExecutionPolicy Bypass -File scripts\register_task.ps1 -Remove
 
 ```
 uv run pytest -m client
+```
+
+### 가공
+
+원문 파일을 PostgreSQL에 옮겨 넣고 dbt로 정리 층을 만들어 검사한다. Docker가 필요하다.
+
+처음 한 번은 `.env.example`을 `.env`로 복사해 암호를 바꾸고 데이터베이스를 띄운다.
+
+```
+docker compose up -d
+```
+
+증강 이름표와 챔피언 이름표는 패치마다 한 번 받는다. 저장된 판에 나온 패치 가운데 아직 없는 것만 받아 `data/raw/ref`에 쓴다.
+
+```
+uv run python -m pipeline.fetch_ref
+```
+
+가공은 명령 하나다. 옮겨 넣기, 표 만들기, 검사 순서로 돈다. 두 번 돌려도 결과가 같다.
+
+```
+uv run python -m pipeline
+```
+
+| 층 | 내용 | 만드는 것 |
+|---|---|---|
+| `bronze` | 원문 파일의 한 줄이 표의 한 줄이다 | [pipeline/load.py](pipeline/load.py) |
+| `silver` | 판, 참가자, 증강, 시간대별 기록, 이름표를 꺼낸 표 아홉 개 | [dbt/models/silver](dbt/models/silver) |
+| 검사 | 기준 열 겹침, 참가자 수, 승패, 증강, 처치 수와 골드 맞춰 보기 | [dbt/tests](dbt/tests) |
+
+데이터베이스는 원문 파일에서 다시 만들 수 있는 사본이다. `--reset`을 붙이면 `bronze`를 비우고 원문 전체를 다시 넣은 뒤에 가공한다. dbt가 만드는 파일과 기록은 `data` 아래에 쌓인다. dbt는 이 명령으로만 돌린다. 한국어 윈도우에서 `dbt`를 바로 돌리면 설정 파일을 읽다가 죽는다.
+
+데이터베이스가 켜져 있어야 도는 테스트도 평소에 건너뛴다. 돌리려면 아래처럼 한다.
+
+```
+uv run pytest -m db
 ```
 
 ## 커밋 전 검사

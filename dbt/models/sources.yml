@@ -1,0 +1,6 @@
+sources:
+  - name: bronze
+    description: 원본 층. 원문 파일의 봉투 한 줄이 표의 한 줄이다. pipeline/load.py가 넣는다.
+    schema: bronze
+    tables:
+      - name: raw_response

@@ -21,6 +21,11 @@ CLAUDE.local.md
 
 # 파이썬 가상 환경과 도구가 만드는 임시 폴더
 .venv/
+# dbt는 pipeline이 data 아래에 쓰게 돌린다. 손으로 dbt를 돌렸을 때를 대비한 두 번째 문이다.
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
 .pytest_cache/
 .ruff_cache/
 __pycache__/

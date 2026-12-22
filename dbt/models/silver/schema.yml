@@ -1,0 +1,107 @@
+# 정리 층. 원본에서 필요한 항목만 꺼낸 표다. 대기열 2400 판만 담는다.
+# 표마다 붙은 key 검사가 docs/design.md 8장의 검사 1번이다.
+models:
+  - name: games
+    description: 한 줄이 한 판이다.
+    data_tests:
+      - key:
+          arguments:
+            columns: [game_id]
+    columns:
+      - name: patch
+        description: gameVersion의 앞 두 마디. 예 16.23
+      - name: duration_s
+        description: 게임 길이. 초
+      - name: winning_team_id
+        description: teams 가운데 win이 Win인 팀의 번호
+
+  - name: participants
+    description: 한 줄이 한 판의 한 사람이다. 닉네임과 계정 번호는 없다.
+    data_tests:
+      - key:
+          arguments:
+            columns: [game_id, participant_id]
+    columns:
+      - name: is_me
+        description: >
+          나인지 여부. 전적 목록의 판에 하나만 들어 있는 사람 정보의 계정 고유 번호와 견준다.
+          계정을 둘 이상 쓰면 목록에 나온 계정 전부를 나로 본다.
+
+  - name: participant_identities
+    description: >
+      한 줄이 한 판의 한 사람이다. 다른 사람의 닉네임과 계정 번호가 있는 표는 이것 하나다.
+      이 표를 읽는 통계와 화면은 없다.
+    data_tests:
+      - key:
+          arguments:
+            columns: [game_id, participant_id]
+
+  - name: participant_augments
+    description: 한 줄이 한 사람이 고른 증강 하나다.
+    data_tests:
+      - key:
+          arguments:
+            columns: [game_id, participant_id, slot]
+    columns:
+      - name: slot
+        description: 칸 번호. playerAugment 뒤에 붙은 숫자다. 고른 순서인지는 확인하지 못했다.
+
+  - name: timeline_frames
+    description: 한 줄이 한 구간의 한 사람이다. 구간은 약 60초 간격이다.
+    data_tests:
+      - key:
+          arguments:
+            columns: [game_id, frame_no, participant_id]
+    columns:
+      - name: frame_no
+        description: 구간이 놓인 순서. 0부터
+      - name: ts_ms
+        description: 게임 시작부터 흐른 시간. 1000분의 1초
+
+  - name: timeline_events
+    description: 한 줄이 사건 하나다. 처치와 건물 파괴 두 종류다.
+    data_tests:
+      - key:
+          arguments:
+            columns: [game_id, frame_no, event_no]
+    columns:
+      - name: event_no
+        description: 구간 안에서 놓인 순서. 사건에 고유 번호가 없어서 순서를 쓴다.
+      - name: killer_id
+        description: 처치한 참가자. 참가자가 아닌 것에 죽었으면 비어 있다.
+      - name: victim_id
+        description: 당한 참가자. 건물 사건에서는 비어 있다.
+      - name: team_id
+        description: 건물 사건에만 값이 있다. 부순 팀인지 부서진 팀인지는 확인하지 못했다.
+
+  - name: match_list_games
+    description: 한 줄이 전적 목록에 보인 판 하나다.
+    data_tests:
+      - key:
+          arguments:
+            columns: [game_id]
+    columns:
+      - name: last_seen_at
+        description: >
+          이 판이 든 목록이 마지막으로 달라진 것을 본 시각. 목록은 달라질 때만 저장하므로
+          매번 본 시각이 아니다.
+
+  - name: augments
+    description: 증강 번호를 이름으로 바꾸는 이름표. 한 줄이 한 패치의 증강 하나다.
+    data_tests:
+      - key:
+          arguments:
+            columns: [patch, augment_id]
+    columns:
+      - name: rarity
+        description: 등급. kSilver, kGold, kPrismatic 같은 원본 글자 그대로다.
+
+  - name: champions
+    description: 챔피언 번호를 이름으로 바꾸는 이름표. 한 줄이 챔피언 하나다.
+    data_tests:
+      - key:
+          arguments:
+            columns: [champion_id]
+    columns:
+      - name: alias
+        description: 영문 열쇠 이름. 예 Annie
